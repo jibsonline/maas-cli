@@ -22,4 +22,4 @@ Profiles are stored in `~/.maascli.db`, same as upstream.
 
 ## License
 
-AGPL-3.0, same as MAAS. See LICENSE.
+AGPL-3.0, same as MAAS. See LICENSE and NOTICE.

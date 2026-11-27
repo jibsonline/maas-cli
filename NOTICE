@@ -1,0 +1,15 @@
+maas-cli
+
+This is a modified version of the MAAS command line client from
+https://github.com/canonical/maas (upstream commit 6a1c6a31d).
+
+MAAS is Copyright 2012-2022 Canonical Ltd. Canonical distributes the MAAS
+source code under the GNU Affero General Public License, version 3
+("AGPLv3"). The full text is in LICENSE.
+
+Changes from upstream (2026, Jibu Chacko):
+- Only src/maascli and src/apiclient are included.
+- Server only commands removed: init, snap setup, regiond commands.
+- Packaged with pyproject.toml for macOS / Homebrew.
+
+These changes are also licensed under the AGPLv3.
