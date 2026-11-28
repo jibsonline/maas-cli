@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "maas-cli"
-version = "3.6.3"
+version = "3.6.4"
 description = "MAAS client CLI for macOS, forked from canonical/maas"
 license = { text = "AGPL-3.0-only" }
 requires-python = ">=3.11"
