@@ -4,14 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "maas-cli"
-version = "0.1.0"
+version = "0.2.0"
 description = "MAAS client CLI for macOS, forked from canonical/maas"
 license = { text = "AGPL-3.0-only" }
 requires-python = ">=3.11"
 dependencies = [
   "colorama",
   "httplib2",
-  "macaroonbakery",
   "oauthlib",
   "pyopenssl",
   "pyyaml",
