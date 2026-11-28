@@ -1,0 +1,63 @@
+name: release
+
+# On a merge that changes UPSTREAM: tag vX.Y.Z and update the Homebrew tap.
+# main -> Formula/maas-cli.rb, X.Y branch -> Formula/maas-cli@X.Y.rb.
+# When main moves to a new series, the old series gets its own branch and
+# versioned formula.
+
+on:
+  push:
+    branches: ["main", "[0-9]+.[0-9]+"]
+    paths: ["UPSTREAM"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: jibsonline/homebrew-tap
+          token: ${{ secrets.TAP_TOKEN }}
+          path: tap
+      - name: Tag and update formula
+        run: |
+          set -eu
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          version=$(awk '{print $1}' UPSTREAM)
+          series=${version%.*}
+          tag="v$version"
+          branch="${GITHUB_REF_NAME}"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists, nothing to do"; exit 0
+          fi
+          git tag -a "$tag" -m "$tag"
+          git push origin "$tag"
+          rev=$(git rev-parse HEAD)
+
+          if [ "$branch" = main ]; then
+            prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' HEAD^ 2>/dev/null || true)
+            prev_series=${prev#v}; prev_series=${prev_series%.*}
+            if [ -n "$prev" ] && [ "$prev_series" != "$series" ] && [ "${prev_series%%.*}" != 0 ]; then
+              git push origin "$prev^{commit}:refs/heads/$prev_series" || true
+              python3 scripts/formula.py --version "${prev#v}" --revision "$(git rev-parse "$prev^{commit}")" \
+                --series --out "tap/Formula/maas-cli@$prev_series.rb"
+            fi
+            python3 scripts/formula.py --version "$version" --revision "$rev" --out tap/Formula/maas-cli.rb
+          else
+            python3 scripts/formula.py --version "$version" --revision "$rev" --series \
+              --out "tap/Formula/maas-cli@$series.rb"
+          fi
+
+          cd tap
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "maas-cli $version"
+          git push

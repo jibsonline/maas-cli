@@ -1,0 +1,89 @@
+name: sync
+
+# Weekly check for new MAAS release tags. Opens one PR per branch that is
+# behind: main follows the newest release, X.Y branches take patch releases.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      todo: ${{ steps.plan.outputs.todo }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        run: |
+          todo=$(python3 scripts/sync.py --plan)
+          echo "todo=$todo" >> "$GITHUB_OUTPUT"
+          echo "### Plan" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`$todo\`" >> "$GITHUB_STEP_SUMMARY"
+
+  sync:
+    needs: plan
+    if: needs.plan.outputs.todo != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.todo) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tools
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+          path: work
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - id: sync
+        run: |
+          pip install -q pyflakes
+          set +e
+          python tools/scripts/sync.py --root work --tag "${{ matrix.tag }}" > sync.log 2>&1
+          rc=$?
+          set -e
+          cat sync.log
+          [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit "$rc"
+          if [ "$rc" = 0 ]; then
+            pip install -q ./work
+            maas --help > help.log
+            grep -q "Log in to a remote API" help.log
+            label=sync
+          else
+            label=needs-fix
+          fi
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          {
+            echo "Sync \`${{ matrix.branch }}\` with MAAS \`${{ matrix.tag }}\`."
+            echo
+            if [ "$rc" = 3 ]; then
+              echo "**Needs a manual fix before merging.** The strip step hit something it doesn't handle:"
+            fi
+            echo '```'
+            cat sync.log
+            echo '```'
+            echo
+            echo "Squash merge to release v${{ matrix.tag }}."
+          } > body.md
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          path: work
+          base: ${{ matrix.branch }}
+          branch: sync/${{ matrix.branch }}-${{ matrix.tag }}
+          title: "Sync with MAAS ${{ matrix.tag }}"
+          commit-message: "Sync with MAAS ${{ matrix.tag }}"
+          body-path: body.md
+          labels: ${{ steps.sync.outputs.label }}
+          delete-branch: true

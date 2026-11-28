@@ -14,6 +14,25 @@ brew trust --formula jibsonline/tap/maas-cli
 brew install jibsonline/tap/maas-cli
 ```
 
+Versions follow MAAS releases (`maas-cli 3.8.0` is the client from MAAS 3.8.0). Older series are versioned formulae:
+
+```
+brew trust --formula jibsonline/tap/maas-cli@3.7
+brew install jibsonline/tap/maas-cli@3.7   # keg only
+$(brew --prefix maas-cli@3.7)/bin/maas --help
+```
+
+The CLI downloads each server's API description at login, so the latest version works fine against older MAAS servers. The older series are there if you want an exact match.
+
+## Updates
+
+A weekly GitHub Action checks canonical/maas for new stable release tags and opens a PR per branch (`main` follows the newest release, `3.6`/`3.7` take patch releases). Squash merging the PR tags the release and updates the tap. To sync by hand:
+
+```
+python3 -m pip install pyflakes
+scripts/sync.py --tag 3.8.1
+```
+
 ## Use
 
 ```
