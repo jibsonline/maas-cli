@@ -4,7 +4,7 @@ Unofficial. Not affiliated with or endorsed by Canonical. MAAS is a trademark of
 
 The MAAS client CLI (`maas`) packaged to run on macOS. It's the `maascli` and `apiclient` code from [canonical/maas](https://github.com/canonical/maas) with the server-only commands (`init`, snap setup, regiond commands) taken out. Everything that talks to the MAAS API works the same as the official CLI.
 
-Upstream base: canonical/maas `2050ace06`.
+Upstream base: canonical/maas `3.6.0` (561fe1a3e).
 
 ## Install
 

@@ -3,6 +3,7 @@
 
 """Interact with a remote MAAS server."""
 
+
 import argparse
 from contextlib import suppress
 from functools import partial
@@ -35,28 +36,21 @@ from maascli.utils import (
 
 
 def http_request(
-    url,
-    method,
-    body=None,
-    headers=None,
-    ca_certs=None,
-    insecure=False,
-    client=None,
+    url, method, body=None, headers=None, ca_certs=None, insecure=False
 ):
     """Issue an http request."""
-    if client is None:
-        client = httplib2.Http(
-            ca_certs=ca_certs, disable_ssl_certificate_validation=insecure
-        )
+    http = httplib2.Http(
+        ca_certs=ca_certs, disable_ssl_certificate_validation=insecure
+    )
     try:
         # XXX mpontillo 2015-12-15: Should force input to be in bytes here.
         # This calls into httplib2, which is going to call a parser which
         # expects this to be a `str`.
         if isinstance(url, bytes):
             url = url.decode("ascii")
-        return client.request(url, method, body=body, headers=headers)
+        return http.request(url, method, body=body, headers=headers)
     except httplib2.ssl.SSLError as error:
-        raise CommandError(  # noqa: B904
+        raise CommandError(
             "Certificate verification failed, use --insecure/-k to "
             "disable the certificate check.\n" + str(error)
         )
@@ -212,7 +206,7 @@ class Action(Command):
         that will return an open file handle when called. The file will
         be opened in binary mode for reading only.
         """
-        parts = re.split(r"(=|@=)", string, maxsplit=1)
+        parts = re.split(r"(=|@=)", string, 1)
         if len(parts) == 3:
             name, what, value = parts
             if what == "=":
@@ -428,7 +422,7 @@ def register_actions(profile, handler, parser):
         # check if the action requires any extra parameters in the form of key=value pairs
         if ":param" in help_body:
             action_parser.add_argument(
-                "data", type=action_class.name_value_pair, nargs="*"
+                "data", type=Action.name_value_pair, nargs="*"
             )
         action_parser.set_defaults(execute=action_class(action_parser))
 
