@@ -1,22 +1,33 @@
 name: release
 
-# On a merge that changes UPSTREAM: tag vX.Y.Z and update the Homebrew tap.
+# On a merge that changes UPSTREAM: tag vX.Y.Z, update the Homebrew tap and
+# publish to PyPI.
 # main -> Formula/maas-cli.rb, X.Y branch -> Formula/maas-cli@X.Y.rb.
 # When main moves to a new series, the old series gets its own branch and
 # versioned formula.
+#
+# Run by hand with pypi_tag=vX.Y.Z to (re)publish an existing tag to PyPI only.
 
 on:
   push:
     branches: ["main", "[0-9]+.[0-9]+"]
     paths: ["UPSTREAM"]
   workflow_dispatch:
+    inputs:
+      pypi_tag:
+        description: "Only publish this existing tag to PyPI (e.g. v3.8.0)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.rel.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +38,7 @@ jobs:
           token: ${{ secrets.TAP_TOKEN }}
           path: tap
       - name: Tag and update formula
+        id: rel
         run: |
           set -eu
           git config --global user.name "Jibu Chacko"
@@ -40,6 +52,7 @@ jobs:
           fi
           git tag -a "$tag" -m "$tag"
           git push origin "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           rev=$(git rev-parse HEAD)
 
           if [ "$branch" = main ]; then
@@ -61,3 +74,39 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "maas-cli $version"
           git push
+
+  pypi:
+    needs: release
+    if: >-
+      always() &&
+      ((github.event_name == 'workflow_dispatch' && inputs.pypi_tag != '') ||
+       (github.event_name == 'push' && needs.release.outputs.tag != ''))
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/maas-cli/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: meta
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.pypi_tag || needs.release.outputs.tag }}
+          path: pkg
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Build
+        run: |
+          # Code, version and dependencies come from the tag; description,
+          # README and links come from main.
+          python meta/scripts/pypi_meta.py meta/pyproject.toml pkg/pyproject.toml
+          cp meta/README.md pkg/README.md
+          pip install -q build twine
+          python -m build pkg -o dist
+          twine check --strict dist/*
+      - uses: pypa/gh-action-pypi-publish@release/v1
