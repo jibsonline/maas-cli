@@ -1,5 +1,7 @@
 # maas-cli
 
+Unofficial. Not affiliated with or endorsed by Canonical. MAAS is a trademark of Canonical Ltd.
+
 The MAAS client CLI (`maas`) packaged to run on macOS. It's the `maascli` and `apiclient` code from [canonical/maas](https://github.com/canonical/maas) with the server-only commands (`init`, snap setup, regiond commands) taken out. Everything that talks to the MAAS API works the same as the official CLI.
 
 Upstream base: canonical/maas `2050ace06`.
@@ -7,7 +9,8 @@ Upstream base: canonical/maas `2050ace06`.
 ## Install
 
 ```
-brew tap jibsonline/tap git@github.com-work:jibsonline/homebrew-tap.git
+brew tap jibsonline/tap
+brew trust --formula jibsonline/tap/maas-cli
 brew install jibsonline/tap/maas-cli
 ```
 
