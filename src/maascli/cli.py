@@ -1,4 +1,4 @@
-# Copyright 2012-2017 Canonical Ltd.  This software is licensed under the
+# Copyright 2012-2025 Canonical Ltd.  This software is licensed under the
 # GNU Affero General Public License version 3 (see the file LICENSE).
 
 """CLI management commands."""
@@ -92,7 +92,7 @@ class cmd_login(Command):
                     crypto.FILETYPE_PEM, cacerts.encode("utf-8")
                 )
             except crypto.Error:
-                raise CommandError("Invalid PEM material")
+                raise CommandError("Invalid PEM material")  # noqa: B904
 
             if not CERTS_DIR.exists():
                 CERTS_DIR.mkdir()
@@ -118,7 +118,7 @@ class cmd_login(Command):
                     options.insecure,
                 )
             except UnexpectedResponse as e:
-                raise SystemExit("%s" % e)
+                raise SystemExit("%s" % e)  # noqa: B904
             else:
                 if not valid_apikey:
                     raise SystemExit("The MAAS server rejected your API key.")
