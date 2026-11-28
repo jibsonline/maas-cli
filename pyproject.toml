@@ -1,12 +1,24 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "maas-cli"
 version = "3.8.0"
-description = "MAAS client CLI for macOS, forked from canonical/maas"
-license = { text = "AGPL-3.0-only" }
+description = "Unofficial MAAS client CLI (the `maas` command) packaged from canonical/maas releases"
+readme = "README.md"
+authors = [{ name = "Jibu Chacko", email = "jibsonline@gmail.com" }]
+keywords = ["maas", "cli", "bare-metal", "provisioning"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: System Administrators",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Systems Administration",
+]
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = [
   "colorama",
@@ -16,6 +28,11 @@ dependencies = [
   "pyopenssl",
   "pyyaml",
 ]
+
+[project.urls]
+Homepage = "https://github.com/jibsonline/maas-cli"
+Source = "https://github.com/jibsonline/maas-cli"
+Upstream = "https://github.com/canonical/maas"
 
 [project.scripts]
 maas = "maascli:main"

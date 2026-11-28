@@ -2,7 +2,7 @@
 
 Unofficial. Not affiliated with or endorsed by Canonical. MAAS is a trademark of Canonical Ltd.
 
-The MAAS client CLI (`maas`) packaged to run on macOS. It's the `maascli` and `apiclient` code from [canonical/maas](https://github.com/canonical/maas) with the server-only commands (`init`, snap setup, regiond commands) taken out. Everything that talks to the MAAS API works the same as the official CLI.
+The MAAS client CLI (`maas`) packaged to run on macOS and Linux without the snap. It's the `maascli` and `apiclient` code from [canonical/maas](https://github.com/canonical/maas) with the server-only commands (`init`, snap setup, regiond commands) taken out. Everything that talks to the MAAS API works the same as the official CLI.
 
 Upstream base: canonical/maas `3.8.0` (445005fe4).
 
@@ -32,6 +32,14 @@ A weekly GitHub Action checks canonical/maas for new stable release tags and ope
 python3 -m pip install pyflakes
 scripts/sync.py --tag 3.8.1
 ```
+
+### pip
+
+```
+pipx install maas-cli      # or: uv tool install maas-cli
+```
+
+Use pipx or uv so it gets its own environment. The package ships the upstream `apiclient` module name, which can clash with other packages in a shared environment.
 
 ## Use
 
