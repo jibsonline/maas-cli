@@ -1,7 +1,7 @@
 maas-cli
 
 This is a modified version of the MAAS command line client from
-https://github.com/canonical/maas (upstream tag 3.7.5, commit b266ed2ca).
+https://github.com/canonical/maas (upstream tag 3.8.0, commit 445005fe4).
 
 MAAS is Copyright 2012-2022 Canonical Ltd. Canonical distributes the MAAS
 source code under the GNU Affero General Public License, version 3
