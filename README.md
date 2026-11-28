@@ -7,7 +7,8 @@ Upstream base: canonical/maas `2050ace06`.
 ## Install
 
 ```
-brew install jchacko-sre/tap/maas-cli
+brew tap jibsonline/tap git@github.com-work:jibsonline/homebrew-tap.git
+brew install jibsonline/tap/maas-cli
 ```
 
 ## Use
