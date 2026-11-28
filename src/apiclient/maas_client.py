@@ -168,7 +168,10 @@ class MAASDispatcher:
             and res.info().get("Content-Encoding") == "gzip"
         )
         if is_gzip:
-            ungz = BytesIO(gzip.decompress(res.read()))
+            # Workaround python's gzip failure, gzip.GzipFile wants to be able
+            # to seek the file object.
+            res_content_io = BytesIO(res.read())
+            ungz = gzip.GzipFile(mode="rb", fileobj=res_content_io)
             res = urllib.request.addinfourl(
                 ungz, res.headers, res.url, res.code
             )
@@ -184,7 +187,7 @@ class MAASClient:
     is equivalent to `"nodes/%s" % node_id`.
     """
 
-    def __init__(self, auth: MAASOAuth, dispatcher: MAASDispatcher, base_url: str, insecure: bool = False):
+    def __init__(self, auth, dispatcher, base_url, insecure=False):
         """Intialise the client.
 
         :param auth: A `MAASOAuth` to sign requests.
