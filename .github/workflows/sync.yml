@@ -87,3 +87,5 @@ jobs:
           body-path: body.md
           labels: ${{ steps.sync.outputs.label }}
           delete-branch: true
+          author: Jibu Chacko <jibsonline@gmail.com>
+          committer: Jibu Chacko <jibsonline@gmail.com>
