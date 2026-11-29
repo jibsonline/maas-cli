@@ -8,13 +8,31 @@ Upstream base: canonical/maas `3.8.0` (445005fe4).
 
 ## Install
 
+Homebrew:
+
 ```
 brew tap jibsonline/tap
 brew trust --formula jibsonline/tap/maas-cli
 brew install jibsonline/tap/maas-cli
 ```
 
-Versions follow MAAS releases (`maas-cli 3.8.0` is the client from MAAS 3.8.0). Older series are versioned formulae:
+pip ([PyPI](https://pypi.org/project/maas-cli/)):
+
+```
+pipx install maas-cli      # or: uv tool install maas-cli
+```
+
+Use pipx or uv so it gets its own environment. The package ships the upstream `apiclient` module name, which can clash with other packages in a shared environment.
+
+Check it works:
+
+```
+maas --help
+```
+
+### Versions
+
+Versions follow MAAS releases (`maas-cli 3.8.0` is the client from MAAS 3.8.0). To pin an older series:
 
 ```
 brew trust --formula jibsonline/tap/maas-cli@3.7
@@ -26,20 +44,14 @@ The CLI downloads each server's API description at login, so the latest version 
 
 ## Updates
 
-A weekly GitHub Action checks canonical/maas for new stable release tags and opens a PR per branch (`main` follows the newest release, `3.6`/`3.7` take patch releases). Squash merging the PR tags the release and updates the tap. To sync by hand:
+A weekly GitHub Action checks canonical/maas for new stable release tags and opens a PR per branch (`main` follows the newest release, `3.6`/`3.7` take patch releases). Squash merging the PR tags the release, updates the tap and publishes to PyPI. To sync by hand:
 
 ```
 python3 -m pip install pyflakes
 scripts/sync.py --tag 3.8.1
 ```
 
-### pip
-
-```
-pipx install maas-cli      # or: uv tool install maas-cli
-```
-
-Use pipx or uv so it gets its own environment. The package ships the upstream `apiclient` module name, which can clash with other packages in a shared environment.
+To upgrade: `brew upgrade maas-cli` or `pipx upgrade maas-cli`.
 
 ## Use
 
