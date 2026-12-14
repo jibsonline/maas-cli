@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "maas-cli"
-version = "3.8.0"
+version = "3.8.1"
 description = "Unofficial MAAS client CLI (the `maas` command) packaged from canonical/maas releases"
 readme = "README.md"
 authors = [{ name = "Jibu Chacko", email = "jibsonline@gmail.com" }]
